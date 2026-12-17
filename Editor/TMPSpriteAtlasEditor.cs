@@ -35,13 +35,17 @@ namespace TMPro
 	{
 		public override void OnInspectorGUI()
 		{
-			if(GUILayout.Button(new GUIContent("Update from SpriteAtlas")))
+			using (new EditorGUI.DisabledGroupScope(AssetDatabase.IsSubAsset(target)))
 			{
-				var asset = target as TMPSpriteAtlas;
-				asset.UpdateSpriteData();
-				EditorUtility.SetDirty(target);
-				return;
+				if (GUILayout.Button(new GUIContent("Update from SpriteAtlas")))
+				{
+					var asset = target as TMPSpriteAtlas;
+					asset.UpdateSpriteData();
+					EditorUtility.SetDirty(target);
+					return;
+				}
 			}
+			
 			base.OnInspectorGUI();
 		}
 	}
