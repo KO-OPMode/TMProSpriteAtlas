@@ -32,7 +32,9 @@ namespace TMPro
 {
 	[CustomEditor(typeof(TMPSpriteAtlas))]
 	public class TmpSpriteAssetImporterEditor : TMP_SpriteAssetEditor
-	{
+    {
+        private static readonly GUIContent AtlasGuiContent = new ("Sprite Atlas", "The Unity sprite atlas ");
+        
 		public override void OnInspectorGUI()
 		{
 			using (new EditorGUI.DisabledGroupScope(AssetDatabase.IsSubAsset(target)))
@@ -40,11 +42,13 @@ namespace TMPro
 				if (GUILayout.Button(new GUIContent("Update from SpriteAtlas")))
 				{
 					var asset = target as TMPSpriteAtlas;
-					asset.UpdateSpriteData();
+					asset.UpdateSpriteData(force: true);
 					EditorUtility.SetDirty(target);
 					return;
 				}
-			}
+
+                EditorGUILayout.PropertyField(serializedObject.FindProperty(nameof(TMPSpriteAtlas.spriteAtlas)), AtlasGuiContent);
+            }
 			
 			base.OnInspectorGUI();
 		}
