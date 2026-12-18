@@ -21,6 +21,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 //------------------------------------------------------------------------------
+
+using System;
 using UnityEngine;
 using UnityEngine.U2D;
 using UnityEngine.TextCore;
@@ -39,6 +41,7 @@ namespace TMPro
 		// Settings
 		//--------------------------------------------------------------------------
 		[SerializeField] public SpriteAtlas spriteAtlas;
+        [SerializeField] private string _lastImportHash;
 
 #if UNITY_EDITOR
 		//--------------------------------------------------------------------------
@@ -172,9 +175,32 @@ namespace TMPro
 		//--------------------------------------------------------------------------
 		// UpdateSpriteData
 		//--------------------------------------------------------------------------
-		public void UpdateSpriteData()
+		public void UpdateSpriteData(bool force = false)
 		{
-			// Cache customized settings BEFORE clearing
+            var spriteAtlasPath = AssetDatabase.GetAssetPath(spriteAtlas);
+            var spriteAtlasAssets = AssetDatabase.LoadAllAssetsAtPath(spriteAtlasPath);
+
+            if (!force)
+            {
+                Hash128 hash = new Hash128();
+                foreach (var asset in spriteAtlasAssets)
+                {
+                    if (asset is Texture2D atlasTexture)
+                    {
+                        hash.Append(atlasTexture.imageContentsHash.ToString());
+                    }
+                }
+
+                string hashString = hash.ToString();
+                if (string.Equals(_lastImportHash, hash.ToString(), StringComparison.Ordinal))
+                {
+                    return;
+                }
+
+                _lastImportHash = hashString;
+            }
+
+            // Cache customized settings BEFORE clearing
 			var cachedSettings = CacheCustomSettings();
 			var fallbackCaches = new Dictionary<string, Dictionary<string, CachedSpriteSettings>>();
 			var customFallbacks = new List<TMP_SpriteAsset>();
@@ -199,8 +225,7 @@ namespace TMPro
 
 			// Add all atlas textures
 			int atlasIndex = -1;
-			var spriteAtlasPath = AssetDatabase.GetAssetPath(spriteAtlas);
-			foreach(var asset in AssetDatabase.LoadAllAssetsAtPath(spriteAtlasPath))
+			foreach(var asset in spriteAtlasAssets)
 			{
 				if(asset is Texture2D atlasTexture)
 				{
